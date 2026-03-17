@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+jinja2
+langchain
+langchain-community
+faiss-cpu
+sentence-transformers
+requests
+beautifulsoup4
+google-generativeaiS
