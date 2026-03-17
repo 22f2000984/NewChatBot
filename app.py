@@ -3,10 +3,15 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 
 from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import HuggingFaceEmbeddings
+# from langchain_community.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 
-import google.generativeai as genai
+# import google.generativeai as genai
+from google import genai
 import os
+
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+# import os
 
 # ── INIT ─────────────────────────────
 app = FastAPI()
@@ -15,10 +20,10 @@ templates = Jinja2Templates(directory="templates")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # ── GEMINI SETUP ─────────────────────
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+# genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
 # Use stable model
-model = genai.GenerativeModel("gemini-1.0-pro")
+# model = genai.GenerativeModel("gemini-1.0-pro")
 
 # ── EMBEDDINGS ───────────────────────
 embeddings = HuggingFaceEmbeddings(
@@ -56,7 +61,13 @@ Question:
 """
 
     try:
-        response = model.generate_content(prompt)
+        # response = model.generate_content(prompt)
+        # return response.text
+        response = client.models.generate_content(
+           model="gemini-1.5-flash",
+           contents=prompt
+      )
+
         return response.text
     except Exception as e:
         print("Gemini Error:", str(e))
